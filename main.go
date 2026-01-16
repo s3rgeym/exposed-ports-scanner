@@ -35,7 +35,7 @@ const (
 
 var (
 	DOCKER_REGISTRY_PORTS = []string{"5000", "5001"}
-	ELASTICSEARCH_PORTS   = []string{"9200", "9300"}
+	ELASTICSEARCH_PORTS   = []string{"9200", "9201"}
 	REDIS_PORTS           = []string{"6379", "6380"}
 	PHP_FPM_PORTS         = []string{"9000", "9001"}
 )

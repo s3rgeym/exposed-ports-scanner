@@ -1,29 +1,36 @@
 name: Go Release Build
 
 on:
-  release:
-    types: [created]
+  push:
+    tags:
+      - "v*" # Запускать при пуше тегов, начинающихся на v (например, v1.2.3)
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.21' # Specify a go version
+    permissions: # Важно: даем права на запись в релизы
+      contents: write
 
-    - name: Build for Linux x86
-      run: |
-        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -v -o exposed-ports-scanner-linux-amd64 .
-      
-    - name: Upload Linux x86 Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ github.event.release.upload_url }}
-        asset_path: ./exposed-ports-scanner-linux-amd64
-        asset_name: exposed-ports-scanner-linux-amd64
-        asset_content_type: application/octet-stream
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+          cache: true # Включает кэширование зависимостей для ускорения сборки
+
+      - name: Build binary
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+          go build -v -o exposed-ports-scanner-linux-amd64 .
+
+      - name: Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: exposed-ports-scanner-linux-amd64
+          # Если релиз уже создан вручную, он добавит файл туда.
+          # Если нет — создаст новый релиз на основе тега.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
