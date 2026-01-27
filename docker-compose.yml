@@ -51,16 +51,16 @@ services:
     restart: unless-stopped
 
   # До 2022 года образы elastic были без авторизации по умолчанию
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
-    container_name: elastic_logs
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false # Отключаем авторизацию для тестов
-      - "ES_JAVA_OPTS=-Xms1024m -Xmx1024m" # Ограничиваем RAM (1 ГБ)
-    ports:
-      - "9200:9200"
-    restart: unless-stopped
+  # elasticsearch:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+  #   container_name: elastic_logs
+  #   environment:
+  #     - discovery.type=single-node
+  #     - xpack.security.enabled=false # Отключаем авторизацию для тестов
+  #     - "ES_JAVA_OPTS=-Xms1024m -Xmx1024m" # Ограничиваем RAM (1 ГБ)
+  #   ports:
+  #     - "9200:9200"
+  #   restart: unless-stopped
 
 # volumes:
 #   redis_data:

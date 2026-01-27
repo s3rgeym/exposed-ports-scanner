@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 import socket
 import struct
 
@@ -34,7 +35,7 @@ def create_fcgi_stdin(request_id):
     return create_fcgi_header(5, request_id, 0, 0)
 
 
-def send_request(host, port, script_path):
+def send_request(host, port, script_path, timeout=60.0):
     req_id = 1
     params = {
         "SCRIPT_FILENAME": script_path,
@@ -44,6 +45,7 @@ def send_request(host, port, script_path):
     }
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(timeout)
         s.connect((host, port))
 
         # 1. Начало запроса
@@ -63,17 +65,27 @@ def send_request(host, port, script_path):
             _, type_num, _, content_len, padding_len, _ = struct.unpack(
                 "!BBHHBB", header_data
             )
-            content = s.recv(content_len)
-            s.recv(padding_len)  # Пропускаем padding
 
-            if type_num == 6:  # FCGI_STDOUT
-                response += content
-            elif type_num == 3:  # FCGI_END_REQUEST
-                break
+            # print("type=", type_num, "length=", content_len)
+
+            content = s.recv(content_len)
+            # s.recv(padding_len)  # Пропускаем padding
+            # if type_num == 6:  # FCGI_STDOUT
+            #     response += content
+            # elif type_num == 3:  # FCGI_END_REQUEST
+            #     break
+            response += content
 
         print(response.decode(errors="ignore"))
 
 
 if __name__ == "__main__":
+    import sys
+
+    host, port, *_ = sys.argv[1:] + [None, None]
+    host = host or "127.0.0.1"
+    port = int(port or 9000)
+    print("checking", host, port)
+
     # Указываем путь к файлу внутри контейнера!
-    send_request("127.0.0.1", 9000, "index.php")
+    send_request(host, port, "index.php")
